@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter);
+}
+
+@theme {
+  --breakpoint-tablet: 810px;
+  --breakpoint-desktop: 1200px;
+
+  --color-bg: #ffffff;
+  --color-bg-gray: #f5f5f5;
+  --color-ink: #141414;
+  --color-ink-dark: #1b1b1b;
+  --color-red: #ff2244;
+  --color-gray-1: #222222;
+  --color-gray-2: #333333;
+  --color-gray-3: #444444;
+  --color-gray-4: #8888889c;
+  --color-gray-5: #b2b2b2;
+  --color-gray-6: #d3d3d3;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Dark-card grain (Team of experts card, dark stats cards) */
+.noise-bg {
+  position: relative;
+}
+.noise-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* Curved section edge helper (used with CurveDivider svg overlays) */
+.curve-mask {
+  overflow: clip;
+}
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
