@@ -28,6 +28,7 @@ export default function PillButton({
       : "bg-white text-ink border border-ink/10";
   const inner = (
     <motion.span
+      data-pill
       className={`inline-flex items-center justify-center rounded-full px-7 py-3.5 text-[15px] font-medium ${tone}`}
       whileHover={{ scale: 1.04 }}
       whileTap={{ scale: 0.97 }}
