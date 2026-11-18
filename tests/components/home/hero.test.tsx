@@ -19,7 +19,8 @@ describe("Hero", () => {
     expect(container.querySelector("#hero-spacer")).not.toBeNull();
     expect(container.querySelector("#hero-scroll")).not.toBeNull();
     expect(container.textContent).toContain("Web Design");
-    expect(container.textContent).toContain("Let\u2019s talk");
+    // StaggerHoverText maps spaces to nbsp (source behavior: s === ' ' ? '\xA0' : s)
+    expect(container.textContent).toContain("Let\u2019s\u00A0talk");
     expect(container.textContent).toContain("© 2026 Fixed™ Studio");
     expect(container.textContent).toContain("Scroll Down");
   });
