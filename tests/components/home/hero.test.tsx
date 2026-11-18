@@ -1,0 +1,55 @@
+import { render } from "@testing-library/react";
+import { describe, it, expect } from "vitest";
+import Hero from "@/components/home/hero";
+import Landing from "@/app/page";
+
+describe("Hero", () => {
+  it("wordmark uses desktop 176px/-8px and phone 75px classes", () => {
+    const { container } = render(<Hero />);
+    const h1 = container.querySelector("h1")!;
+    expect(h1.className).toContain("text-[75px]");
+    expect(h1.className).toContain("desktop:text-[176px]");
+    expect(h1.className).toContain("desktop:tracking-[-8px]");
+    expect(h1.textContent).toContain("Fixed™ Studio");
+  });
+
+  it("has hero wrapper + spacer runway + shrinking card with services", () => {
+    const { container } = render(<Hero />);
+    expect(container.querySelector("#hero")).not.toBeNull();
+    expect(container.querySelector("#hero-spacer")).not.toBeNull();
+    expect(container.querySelector("#hero-scroll")).not.toBeNull();
+    expect(container.textContent).toContain("Web Design");
+    expect(container.textContent).toContain("Let\u2019s talk");
+    expect(container.textContent).toContain("© 2026 Fixed™ Studio");
+    expect(container.textContent).toContain("Scroll Down");
+  });
+
+  it("collage behind card renders 4 images", () => {
+    const { container } = render(<Hero />);
+    expect(container.querySelectorAll("[data-hero-collage] img")).toHaveLength(
+      4,
+    );
+  });
+});
+
+describe("Landing skeleton", () => {
+  it("renders all 11 sections in order + hero ids", () => {
+    const { container } = render(<Landing />);
+    const names = [...container.querySelectorAll("[data-section]")].map(
+      (el) => el.getAttribute("data-section"),
+    );
+    expect(names).toEqual([
+      "hero",
+      "work",
+      "who-we-are",
+      "vision",
+      "services",
+      "showreel",
+      "pricing",
+      "testimonials",
+      "stats",
+      "blog",
+      "contact",
+    ]);
+  });
+});
