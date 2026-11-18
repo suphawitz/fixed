@@ -104,7 +104,7 @@ export default function Hero() {
                 {HERO_INTRO}
               </p>
               <div className="mt-6">
-                <PillButton label="Let's talk" href="/contact" variant="dark" dataCursor="email" />
+                <PillButton label="Let’s talk" href="/contact" variant="dark" dataCursor="email" />
               </div>
             </div>
           </div>
