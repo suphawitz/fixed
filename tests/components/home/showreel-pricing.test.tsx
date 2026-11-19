@@ -1,0 +1,58 @@
+import { render } from "@testing-library/react";
+import { describe, it, expect } from "vitest";
+import Showreel from "@/components/home/showreel";
+import Pricing from "@/components/home/pricing";
+import { PRICING, PRICING_HEADING, FAQ_ITEMS } from "@/lib/data/content";
+
+describe("Showreel", () => {
+  it("has video-scale, showreel-text, video-play ids", () => {
+    const { container } = render(<Showreel />);
+    expect(container.querySelector("#video-scale")).not.toBeNull();
+    expect(container.querySelector("#showreel-text")).not.toBeNull();
+    expect(container.querySelector("#video-play")).not.toBeNull();
+  });
+
+  it("video is muted, loop, playsInline, local source", () => {
+    const { container } = render(<Showreel />);
+    const video = container.querySelector("video")!;
+    expect(video.getAttribute("muted")).not.toBeNull();
+    expect(video.getAttribute("loop")).not.toBeNull();
+    expect(video.getAttribute("playsinline")).not.toBeNull();
+    expect(video.querySelector("source")?.getAttribute("src")).toBe(
+      "/videos/showreel.mp4",
+    );
+  });
+
+  it("shows Showreel 26© title", () => {
+    const { container } = render(<Showreel />);
+    expect(container.textContent).toContain("Showreel 26©");
+  });
+});
+
+describe("Pricing", () => {
+  it("renders 2 plans with exact copy", () => {
+    const { container } = render(<Pricing />);
+    const names = [...container.querySelectorAll("[data-plan-name]")].map(
+      (n) => n.textContent,
+    );
+    expect(names).toEqual(PRICING.map((p) => p.name));
+    expect(container.textContent).toContain(PRICING_HEADING);
+    expect(container.textContent).toContain("$2,000");
+    expect(container.textContent).toContain("$4,000");
+    expect(container.textContent).toContain("1-2 weeks");
+  });
+
+  it("hidden on phone (source: hidden-9lobmb)", () => {
+    const { container } = render(<Pricing />);
+    const wrapper = container.querySelector("[data-pricing-wrapper]")!;
+    expect(wrapper.className).toContain("hidden");
+    expect(wrapper.className).toContain("tablet:block");
+  });
+
+  it("FAQ items rendered", () => {
+    const { container } = render(<Pricing />);
+    for (const q of FAQ_ITEMS) {
+      expect(container.textContent).toContain(q);
+    }
+  });
+});
