@@ -15,7 +15,8 @@ describe("Showreel", () => {
   it("video is muted, loop, playsInline, local source", () => {
     const { container } = render(<Showreel />);
     const video = container.querySelector("video")!;
-    expect(video.getAttribute("muted")).not.toBeNull();
+    // React sets muted as a DOM property (not attribute)
+    expect(video.muted).toBe(true);
     expect(video.getAttribute("loop")).not.toBeNull();
     expect(video.getAttribute("playsinline")).not.toBeNull();
     expect(video.querySelector("source")?.getAttribute("src")).toBe(
