@@ -80,10 +80,10 @@ describe("Testimonials", () => {
     expect(quotes[0].getAttribute("data-quote-index")).toBe("0");
     expect(container.textContent).toContain("Camila Verga");
     expect(container.textContent).toContain("(Testimonials)");
-    // avatar rail shows all authors
-    expect(container.querySelectorAll("img[alt]").length).toBe(
-      TESTIMONIALS.length,
-    );
+    // avatar rail shows all authors (photos have empty alt)
+    expect(
+      container.querySelectorAll("img[alt]:not([alt=''])").length,
+    ).toBe(TESTIMONIALS.length);
   });
 
   it("quote advances on interval", () => {
@@ -94,10 +94,9 @@ describe("Testimonials", () => {
     act(() => {
       vi.advanceTimersByTime(4100);
     });
-    const after = container
-      .querySelector("[data-testimonial]")!
-      .getAttribute("data-quote-index");
     expect(before).toBe("0");
-    expect(after).toBe("1");
+    // during AnimatePresence handover the old blockquote may still exist;
+    // the cycle is proven by a quote with index 1 mounting
+    expect(container.querySelector('[data-quote-index="1"]')).not.toBeNull();
   });
 });
