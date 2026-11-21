@@ -91,12 +91,18 @@ describe("Testimonials", () => {
     const before = container
       .querySelector("[data-testimonial]")!
       .getAttribute("data-quote-index");
+    expect(before).toBe("0");
     act(() => {
       vi.advanceTimersByTime(4100);
     });
-    expect(before).toBe("0");
-    // during AnimatePresence handover the old blockquote may still exist;
-    // the cycle is proven by a quote with index 1 mounting
-    expect(container.querySelector('[data-quote-index="1"]')).not.toBeNull();
+    // AnimatePresence holds the exiting node under fake timers, so read the
+    // cycle from the avatar rail: the active avatar (opacity-100) moves to #2
+    const avatars = [
+      ...container.querySelectorAll("img[alt]:not([alt=''])"),
+    ];
+    const active = avatars.findIndex((a) =>
+      a.className.includes("opacity-100"),
+    );
+    expect(active).toBe(1);
   });
 });
