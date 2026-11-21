@@ -18,7 +18,9 @@ export default function ScrollMask({ children }: { children: ReactNode }) {
 
   return (
     <div ref={ref} className="relative">
-      <motion.div style={{ height, overflow: "hidden" }}>{children}</motion.div>
+      <motion.div data-scroll-mask style={{ height, overflow: "hidden" }}>
+        {children}
+      </motion.div>
     </div>
   );
 }
