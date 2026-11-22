@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
-import type { Project } from "@/lib/data/projects";
+import { PROJECTS, type Project } from "@/lib/data/projects";
 import SectionLabel from "@/components/shared/section-label";
 import CurveDivider from "@/components/shared/curve-divider";
 import PillButton from "@/components/shared/pill-button";
