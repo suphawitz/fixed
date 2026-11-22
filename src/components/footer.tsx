@@ -37,7 +37,7 @@ export default function Footer() {
           />
         </div>
 
-        <div className="mt-16 grid gap-12 border-t border-white/10 pt-12 tablet:grid-cols-2">
+        <div data-footer-grid className="mt-16 grid gap-12 border-t border-white/10 pt-12 tablet:grid-cols-2">
           <div>
             <p className="text-[28px] font-semibold tracking-tight">
               Fixed<sup className="text-[10px]">™</sup>

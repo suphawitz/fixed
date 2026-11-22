@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { SmoothScroll } from "@/components/shared/smooth-scroll";
+import Cursor from "@/components/cursor/cursor";
+import TopNav from "@/components/nav/top-nav";
+import FloatingNav from "@/components/nav/floating-nav";
+import Footer from "@/components/footer";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -20,7 +25,15 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={inter.variable}>
-      <body>{children}</body>
+      <body>
+        <SmoothScroll>
+          <TopNav />
+          <Cursor />
+          {children}
+          <FloatingNav />
+          <Footer />
+        </SmoothScroll>
+      </body>
     </html>
   );
 }
