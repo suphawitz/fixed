@@ -9,7 +9,7 @@ import Testimonials from "@/components/home/testimonials";
 import Stats from "@/components/home/stats";
 import BlogSection from "@/components/home/blog-section";
 import ContactSection from "@/components/home/contact-section";
-import ScrollMask from "@/components/shared/scroll-mask";
+import MaskedCurve from "@/components/shared/masked-curve";
 import CurveDivider from "@/components/shared/curve-divider";
 
 export default function Landing() {
@@ -17,13 +17,14 @@ export default function Landing() {
     <main>
       <Hero />
 
-      <ScrollMask>
-        <WorkSection />
-      </ScrollMask>
+      {/* white curve bites down into the gray work section (source circle wrapper) */}
+      <MaskedCurve tone="white" flip />
+
+      <WorkSection />
 
       <WhoWeAre />
 
-      {/* vision: white curve bites into the dark section */}
+      {/* white curve bites into the dark vision section */}
       <div className="relative">
         <Vision />
         <CurveDivider tone="white" className="!z-20" />
@@ -33,17 +34,17 @@ export default function Landing() {
 
       <Showreel />
 
-      <ScrollMask>
-        <Pricing />
-      </ScrollMask>
+      <Pricing />
+
+      <MaskedCurve tone="white" flip />
 
       <Testimonials />
 
       <Stats />
 
-      <ScrollMask>
-        <BlogSection />
-      </ScrollMask>
+      <MaskedCurve tone="white" flip />
+
+      <BlogSection />
 
       <ContactSection />
     </main>
