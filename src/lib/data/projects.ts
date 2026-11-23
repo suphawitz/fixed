@@ -31,11 +31,11 @@ export const PROJECTS: Project[] = [
     title: "Nero Vision",
     client: "Nero Vision",
     year: "©25",
-    cover: U("photo-1550684848-fac9117200aa"),
+    cover: U("photo-1541701494587-cb58502866ab"),
     images: [
       U("photo-1551024709-8f23befc6f87"),
       U("photo-1524504388940-b1c1722653e1"),
-      U("photo-1518895949257-7621c3caca07"),
+      U("photo-1549490349-8643362247b5"),
     ],
     description:
       "A bold identity for a creative lab — high-contrast imagery, oversized type, and motion that carries the brand's confidence.",

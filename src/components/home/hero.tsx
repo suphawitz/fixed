@@ -19,7 +19,7 @@ const U = (id: string) =>
 const COLLAGE = [
   U("photo-1529626455594-4ff0802cfb7e"),
   U("photo-1506794778202-cad84cf45f1d"),
-  U("photo-1553284965-83fa335ca367"),
+  U("photo-1534773728080-33d31da27ae5"),
   U("photo-1519085360753-af0119f7cbe7"),
 ];
 

@@ -25,7 +25,7 @@ export const POSTS: Post[] = [
     slug: "built-on-clarity",
     title: "Why great brands are built on clarity, not complexity",
     date: "2025-05-10",
-    cover: U("photo-1518895949257-7621c3caca07"),
+    cover: U("photo-1549490349-8643362247b5"),
   },
   {
     slug: "systems-that-scale",

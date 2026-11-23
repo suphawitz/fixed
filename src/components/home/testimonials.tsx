@@ -84,7 +84,7 @@ export default function Testimonials() {
         <div className="relative hidden tablet:block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={U("photo-1553284965-83fa335ca367")}
+            src={U("photo-1534773728080-33d31da27ae5")}
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
           />

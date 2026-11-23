@@ -5,7 +5,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import SectionLabel from "@/components/shared/section-label";
 
 const IMG_1 =
-  "https://images.unsplash.com/photo-1550684848-fac9117200aa?auto=format&fit=crop&w=2000&q=80";
+  "https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=2000&q=80";
 const IMG_2 =
   "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=2000&q=80";
 
