@@ -4,25 +4,41 @@ import Hero from "@/components/home/hero";
 import Landing from "@/app/page";
 
 describe("Hero", () => {
-  it("wordmark uses desktop 176px/-8px and phone 75px classes", () => {
+  it("wordmark uses desktop 176px/-8px and phone 75px classes (brand only, no label)", () => {
     const { container } = render(<Hero />);
     const h1 = container.querySelector("h1")!;
     expect(h1.className).toContain("text-[75px]");
     expect(h1.className).toContain("desktop:text-[176px]");
     expect(h1.className).toContain("desktop:tracking-[-8px]");
-    expect(h1.textContent).toContain("Fixed™ Studio");
+    // source intro shows just the brand — "Studio" belongs to the card lockup
+    expect(h1.textContent).toBe("Fixed™");
+    expect(container.textContent).not.toContain("(Design Studio)");
   });
 
-  it("has hero wrapper + spacer runway + shrinking card with services", () => {
+  it("dot row sits ~36% down the intro viewport", () => {
+    const { container } = render(<Hero />);
+    const dots = container.querySelector("[data-hero-dots]")!;
+    expect(dots.className).toContain("top-[36%]");
+  });
+
+  it("has hero wrapper + 300vh runway + shrinking card with services", () => {
     const { container } = render(<Hero />);
     expect(container.querySelector("#hero")).not.toBeNull();
-    expect(container.querySelector("#hero-spacer")).not.toBeNull();
+    const spacer = container.querySelector("#hero-spacer")!;
+    expect(spacer.className).toContain("h-[300vh]");
     expect(container.querySelector("#hero-scroll")).not.toBeNull();
     expect(container.textContent).toContain("Web Design");
     // StaggerHoverText maps spaces to nbsp (source behavior: s === ' ' ? '\xA0' : s)
     expect(container.textContent).toContain("Let\u2019s\u00A0talk");
     expect(container.textContent).toContain("© 2026 Fixed™ Studio");
     expect(container.textContent).toContain("Scroll Down");
+  });
+
+  it("Scroll Down pill is hero-scoped (absolute, not fixed)", () => {
+    const { container } = render(<Hero />);
+    const pill = container.querySelector("[data-scroll-down]")!;
+    expect(pill.className).toContain("absolute");
+    expect(pill.className).not.toContain("fixed");
   });
 
   it("collage behind card renders 4 images", () => {

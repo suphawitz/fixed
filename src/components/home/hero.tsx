@@ -42,39 +42,34 @@ export default function Hero() {
   return (
     <section id="hero" data-section="hero" className="relative">
       {/* intro viewport */}
-      <div className="flex h-dvh flex-col justify-end bg-bg px-6 pb-10 tablet:px-8 desktop:px-10">
-        <motion.p
-          className="mb-6 text-sm font-medium text-gray-3"
-          initial={{ opacity: 0.001 }}
-          animate={{ opacity: 1 }}
-          transition={{ ...APPEAR_SPRING, delay: HERO_APPEAR_DELAYS.main }}
-        >
-          (Design Studio)
-        </motion.p>
-        <motion.h1
-          className="text-[75px] font-semibold leading-[0.85] tracking-[-3.5px] tablet:text-[110px] desktop:text-[176px] desktop:leading-[149.6px] desktop:tracking-[-8px]"
-          initial={{ opacity: 0.001, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...APPEAR_SPRING_2, delay: HERO_APPEAR_DELAYS.secondary }}
-        >
-          Fixed<sup className="text-[0.3em]">™</sup> Studio
-        </motion.h1>
+      <div className="relative flex h-dvh flex-col justify-end bg-bg px-6 pb-10 tablet:px-8 desktop:px-10">
+        {/* dot row sits ~36% down the intro viewport (source rhythm) */}
         <motion.div
-          className="mt-8"
+          data-hero-dots
+          className="absolute inset-x-6 top-[36%] tablet:inset-x-8 desktop:inset-x-10"
           initial={{ opacity: 0.001 }}
           animate={{ opacity: 1 }}
           transition={{ ...APPEAR_SPRING, delay: HERO_APPEAR_DELAYS.main }}
         >
           <DotRow count={4} className="w-full max-w-[1100px]" />
         </motion.div>
+        <motion.h1
+          className="text-[75px] font-semibold leading-[0.85] tracking-[-3.5px] tablet:text-[110px] desktop:text-[176px] desktop:leading-[149.6px] desktop:tracking-[-8px]"
+          initial={{ opacity: 0.001, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ...APPEAR_SPRING_2, delay: HERO_APPEAR_DELAYS.secondary }}
+        >
+          Fixed<sup className="text-[0.3em]">™</sup>
+        </motion.h1>
+        <ScrollDownPill />
       </div>
 
-      {/* scroll runway */}
+      {/* scroll runway — source spacer is 300vh */}
       <div
         id="hero-spacer"
         ref={runwayRef}
         data-framer-name="Spacer"
-        className="relative h-[1800px]"
+        className="relative h-[300vh]"
       >
         <div id="hero-scroll" className="absolute inset-0" data-framer-name="Hero Scroll" />
       </div>
@@ -139,8 +134,6 @@ export default function Hero() {
           </div>
         </motion.div>
       </div>
-
-      <ScrollDownPill />
     </section>
   );
 }
