@@ -1,6 +1,8 @@
 import { render, act, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { afterEach, describe, it, expect, vi, beforeEach } from "vitest";
 import Cursor from "@/components/cursor/cursor";
+import BlogCard from "@/components/home/blog-card";
+import { POSTS } from "@/lib/data/posts";
 
 describe("Cursor", () => {
   beforeEach(() => {
@@ -17,21 +19,62 @@ describe("Cursor", () => {
     );
   });
 
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.documentElement.classList.remove("fixed-cursor-active");
+  });
+
   it("renders nothing before first pointermove", () => {
     const { container } = render(<Cursor />);
     expect(container.querySelector("[data-cursor-root]")).toBeNull();
   });
 
-  it("shows crosshair circle after pointermove", () => {
+  it("hides the native cursor while active (fine pointers only)", () => {
+    const { container } = render(<Cursor />);
+    act(() => {
+      window.dispatchEvent(new Event("pointermove"));
+    });
+    expect(container.querySelector("[data-cursor-root]")).not.toBeNull();
+    expect(document.documentElement.className).toContain(
+      "fixed-cursor-active",
+    );
+  });
+
+  it("never activates on coarse pointers (no mouse-follow on touch)", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockImplementation((q: string) => ({
+        matches: q.includes("pointer: coarse"),
+        media: q,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    const { container } = render(<Cursor />);
+    act(() => {
+      window.dispatchEvent(new Event("pointermove"));
+    });
+    expect(container.querySelector("[data-cursor-root]")).toBeNull();
+    expect(document.documentElement.className).not.toContain(
+      "fixed-cursor-active",
+    );
+  });
+
+  it("default state is a ring circle with endpoint-free crosshair lines", () => {
     const { container } = render(<Cursor />);
     act(() => {
       window.dispatchEvent(new Event("pointermove"));
     });
     const root = container.querySelector("[data-cursor-root]");
-    expect(root).not.toBeNull();
     expect(root!.getAttribute("data-cursor-state")).toBe("circle");
     const inner = container.querySelector("[data-cursor-inner]")!;
     expect(inner.getAttribute("style")).toMatch(/mix-blend-mode/);
+    const ring = container.querySelector("[data-cursor-ring]")!;
+    expect(ring.className).toContain("rounded-full");
+    const hline = container.querySelector("[data-cursor-line-h]")!;
+    expect(hline.className).toContain("w-[6000px]");
+    const vline = container.querySelector("[data-cursor-line-v]")!;
+    expect(vline.className).toContain("h-[6000px]");
   });
 
   it("switches to email label state on pointerover of [data-cursor=email]", () => {
@@ -74,11 +117,14 @@ describe("Cursor", () => {
     );
   });
 
-  it("returns to circle on pointerout", () => {
+  it("returns to circle on pointerout, staying put for intra-target moves", () => {
     const { container } = render(
       <>
         <Cursor />
-        <a data-cursor="view-work">vw</a>
+        <a data-cursor="view-work" href="/work">
+          <span>thumb</span>
+          <span>label</span>
+        </a>
       </>,
     );
     act(() => {
@@ -89,36 +135,56 @@ describe("Cursor", () => {
       window.dispatchEvent(over);
     });
     expect(container.querySelector("[data-cursor-root]")!.getAttribute("data-cursor-state")).toBe("view-work");
+    // moving between children inside the same target must NOT reset
     act(() => {
       const out = new Event("pointerout", { bubbles: true });
       Object.defineProperty(out, "target", {
         value: document.querySelector("[data-cursor='view-work']")!,
       });
+      Object.defineProperty(out, "relatedTarget", {
+        value: document.querySelector("[data-cursor='view-work'] span")!,
+      });
+      window.dispatchEvent(out);
+    });
+    expect(container.querySelector("[data-cursor-root]")!.getAttribute("data-cursor-state")).toBe("view-work");
+    // leaving the target entirely resets
+    act(() => {
+      const out = new Event("pointerout", { bubbles: true });
+      Object.defineProperty(out, "target", {
+        value: document.querySelector("[data-cursor='view-work']")!,
+      });
+      Object.defineProperty(out, "relatedTarget", { value: document.body });
       window.dispatchEvent(out);
     });
     expect(container.querySelector("[data-cursor-root]")!.getAttribute("data-cursor-state")).toBe("circle");
-  });
-
-  it("hidden on coarse pointers", () => {
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn().mockImplementation((q: string) => ({
-        matches: q.includes("pointer: coarse"),
-        media: q,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      })),
-    );
-    const { container } = render(<Cursor />);
-    act(() => {
-      window.dispatchEvent(new Event("pointermove"));
-    });
-    expect(container.querySelector("[data-cursor-root]")).toBeNull();
   });
 
   it("SSR deterministic: two renders produce identical html", () => {
     const a = render(<Cursor />).container.innerHTML;
     const b = render(<Cursor />).container.innerHTML;
     expect(a).toBe(b);
+  });
+
+  it("blog cards carry the read-more cursor target", () => {
+    const { container } = render(<BlogCard post={POSTS[0]} />);
+    expect(container.querySelector("[data-cursor='read-more']")).not.toBeNull();
+  });
+
+  it("work strip thumbnails are small crops, not full covers", () => {
+    const { container } = render(
+      <>
+        <Cursor />
+        <a data-cursor="work">work</a>
+      </>,
+    );
+    act(() => {
+      window.dispatchEvent(new Event("pointermove"));
+      const target = document.querySelector("[data-cursor='work']")!;
+      const over = new Event("pointerover", { bubbles: true });
+      Object.defineProperty(over, "target", { value: target });
+      window.dispatchEvent(over);
+    });
+    const src = container.querySelector("[data-cursor-strip-img]")!.getAttribute("src")!;
+    expect(src).toContain("w=140&h=140");
   });
 });

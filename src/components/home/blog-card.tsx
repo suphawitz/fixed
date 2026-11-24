@@ -23,6 +23,7 @@ export default function BlogCard({ post }: { post: Post }) {
     <Link
       href={`/news#${post.slug}`}
       data-blog-card
+      data-cursor="read-more"
       className="group block rounded-[7px] bg-[linear-gradient(180deg,#ffffff_0%,#f5f5f5_100%)] p-[15px]"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}

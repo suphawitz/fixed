@@ -13,23 +13,27 @@ const LABELS: Record<string, string> = {
   "read-more": "Read more",
 };
 
-// 9 covers: 4 project covers + 5 extras, 70px squares (source cursor strip)
-const U = (id: string) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=140&h=140&q=80`;
+// strip thumbnails are 140×140 crops of the project covers (70px @2x)
+const stripSrc = (coverUrl: string) => {
+  const id = coverUrl.split("?")[0].split("/").pop();
+  return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=140&h=140&q=80`;
+};
+
 const STRIP = [
-  ...PROJECTS.map((p) => p.cover),
-  U("photo-1517841905240-472988babdf9"),
-  U("photo-1544005313-94ddf0286df2"),
-  U("photo-1472099645785-5658abf4ff4e"),
-  U("photo-1438761681033-6461ffad8d80"),
-  U("photo-1494790108377-be9c29b29330"),
+  ...PROJECTS.map((p) => stripSrc(p.cover)),
+  stripSrc("https://images.unsplash.com/photo-1517841905240-472988babdf9"),
+  stripSrc("https://images.unsplash.com/photo-1544005313-94ddf0286df2"),
+  stripSrc("https://images.unsplash.com/photo-1472099645785-5658abf4ff4e"),
+  stripSrc("https://images.unsplash.com/photo-1438761681033-6461ffad8d80"),
+  stripSrc("https://images.unsplash.com/photo-1494790108377-be9c29b29330"),
 ];
 
 /**
- * Source "Cursor" component: full-viewport crosshair with
+ * Source "Cursor" component: full-viewport crosshair with a center ring,
  * mix-blend-mode difference; hovering [data-cursor] targets swaps state —
  * "work" shows a 9-image autoplay strip, others show label pills.
- * Follows the pointer with spring bounce 0 / duration 0.4.
+ * Follows the pointer with spring bounce 0 / duration 0.4; the native
+ * cursor is hidden on fine pointers while this is active.
  */
 export default function Cursor() {
   const [visible, setVisible] = useState(false);
@@ -42,6 +46,7 @@ export default function Cursor() {
   const springY = useSpring(y, CURSOR_SPRING);
   const stateRef = useRef<CursorState>("circle");
   stateRef.current = state;
+  const jumped = useRef(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: coarse)");
@@ -51,9 +56,17 @@ export default function Cursor() {
     }
 
     const onMove = (e: PointerEvent) => {
-      x.set(e.clientX);
-      y.set(e.clientY);
+      if (!jumped.current) {
+        // snap to the pointer on first move — no glide from (-200,-200)
+        x.jump(e.clientX);
+        y.jump(e.clientY);
+        jumped.current = true;
+      } else {
+        x.set(e.clientX);
+        y.set(e.clientY);
+      }
       setVisible(true);
+      document.documentElement.classList.add("fixed-cursor-active");
     };
     const targetOf = (e: Event): HTMLElement | null => {
       const t = e.target as HTMLElement | null;
@@ -68,7 +81,13 @@ export default function Cursor() {
     };
     const onOut = (e: Event) => {
       const el = targetOf(e);
-      if (el) setState("circle");
+      if (!el) return;
+      // moving between children of the same target must not reset
+      const related = e.relatedTarget as HTMLElement | null;
+      if (related && typeof related.closest === "function" && related.closest("[data-cursor]") === el) {
+        return;
+      }
+      setState("circle");
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -78,6 +97,7 @@ export default function Cursor() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerover", onOver, true);
       window.removeEventListener("pointerout", onOut, true);
+      document.documentElement.classList.remove("fixed-cursor-active");
     };
   }, [x, y]);
 
@@ -117,7 +137,7 @@ export default function Cursor() {
             }}
           >
             {showStrip ? (
-              <div className="relative flex h-[70px] w-[70px] items-center justify-center overflow-hidden rounded-none">
+              <div className="relative flex h-[70px] w-[70px] items-center justify-center overflow-hidden">
                 <motion.div
                   className="flex"
                   animate={{ x: -index * 70 }}
@@ -142,11 +162,20 @@ export default function Cursor() {
                 {label}
               </div>
             ) : (
-              // crosshair: full-viewport lines + 20px center box
-              <div className="relative h-[20px] w-[20px]">
-                <span className="absolute left-[-50vw] top-1/2 h-px w-[100vw] -translate-y-1/2 bg-white" />
-                <span className="absolute left-1/2 top-[-50vh] h-[100vh] w-px -translate-x-1/2 bg-white" />
-                <span className="absolute inset-0 rounded-full border border-white/60" />
+              // crosshair: endpoint-free full-viewport lines + center ring
+              <div className="relative h-5 w-5">
+                <span
+                  data-cursor-line-h
+                  className="absolute left-[-3000px] top-1/2 h-px w-[6000px] -translate-y-1/2 bg-white"
+                />
+                <span
+                  data-cursor-line-v
+                  className="absolute left-1/2 top-[-3000px] h-[6000px] w-px -translate-x-1/2 bg-white"
+                />
+                <span
+                  data-cursor-ring
+                  className="absolute inset-0 rounded-full border border-white/70"
+                />
               </div>
             )}
           </motion.div>
