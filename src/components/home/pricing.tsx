@@ -1,8 +1,11 @@
 "use client";
 
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { PRICING, PRICING_HEADING, FAQ_ITEMS } from "@/lib/data/content";
 import SectionLabel from "@/components/shared/section-label";
 import PillButton from "@/components/shared/pill-button";
+import { HOVER_TWEEN } from "@/lib/motion";
 
 export default function Pricing() {
   return (
@@ -57,25 +60,56 @@ export default function Pricing() {
           ))}
         </div>
 
-        {/* FAQ */}
+        {/* FAQ — smooth accordion */}
         <div className="mt-20 grid gap-10 tablet:grid-cols-[220px_1fr]">
           <SectionLabel text="(FAQ)" className="text-gray-3" />
           <div className="flex flex-col">
             {FAQ_ITEMS.map((q) => (
-              <details
-                key={q}
-                className="group border-b border-ink/10 py-5 [&_summary]:cursor-pointer [&_summary]:list-none [&_summary]:flex [&_summary]:items-center [&_summary]:justify-between"
-              >
-                <summary className="text-[17px] font-medium">{q}</summary>
-                <p className="mt-3 max-w-[560px] text-[15px] text-gray-3">
-                  We keep it simple — tell us about the project and we'll map
-                  the right services, timeline and team to it.
-                </p>
-              </details>
+              <FaqItem key={q} question={q} />
             ))}
           </div>
         </div>
       </section>
+    </div>
+  );
+}
+
+function FaqItem({ question }: { question: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-ink/10">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between py-5 text-left text-[17px] font-medium"
+        aria-expanded={open}
+      >
+        {question}
+        <motion.span
+          className="text-[22px] leading-none text-gray-3"
+          animate={{ rotate: open ? 45 : 0 }}
+          transition={HOVER_TWEEN}
+        >
+          +
+        </motion.span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            data-faq-panel
+            className="overflow-hidden"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ type: "tween", duration: 0.35, ease: [0.44, 0, 0.56, 1] }}
+          >
+            <p className="max-w-[560px] pb-5 text-[15px] text-gray-3">
+              We keep it simple — tell us about the project and we'll map the
+              right services, timeline and team to it.
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

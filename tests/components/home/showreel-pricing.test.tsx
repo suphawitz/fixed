@@ -1,8 +1,15 @@
-import { render } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { render, fireEvent, act } from "@testing-library/react";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import Showreel from "@/components/home/showreel";
 import Pricing from "@/components/home/pricing";
 import { PRICING, PRICING_HEADING, FAQ_ITEMS } from "@/lib/data/content";
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("Showreel", () => {
   it("has video-scale, showreel-text, video-play ids", () => {
@@ -55,5 +62,25 @@ describe("Pricing", () => {
     for (const q of FAQ_ITEMS) {
       expect(container.textContent).toContain(q);
     }
+  });
+
+  it("FAQ answers expand/collapse with a smooth animated panel", () => {
+    const { container, getAllByText } = render(<Pricing />);
+    const question = getAllByText(FAQ_ITEMS[0])[0]!;
+    // answer hidden initially
+    expect(container.textContent).not.toContain(
+      "We keep it simple",
+    );
+    fireEvent.click(question);
+    // animated panel mounts with height tween
+    const panel = container.querySelector("[data-faq-panel]")!;
+    expect(panel.getAttribute("style")).toMatch(/height/);
+    expect(container.textContent).toContain("We keep it simple");
+    fireEvent.click(question);
+    // collapsing: panel is removed by AnimatePresence after exit
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(container.querySelector("[data-faq-panel]")).toBeNull();
   });
 });
