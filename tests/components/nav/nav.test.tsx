@@ -1,4 +1,4 @@
-import { render, act } from "@testing-library/react";
+import { render, act, fireEvent } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import TopNav from "@/components/nav/top-nav";
 import MobileMenu from "@/components/nav/mobile-menu";
@@ -15,6 +15,16 @@ describe("TopNav", () => {
     expect(links).toHaveLength(5);
     expect(container.querySelector("[data-hamburger]")).not.toBeNull();
   });
+
+  it("gains bg blur once the page is scrolled down", () => {
+    const { container } = render(<TopNav />);
+    const header = () => container.querySelector("[data-top-nav]")!;
+    expect(header().getAttribute("data-scrolled")).toBe("false");
+    Object.defineProperty(window, "scrollY", { value: 60, configurable: true });
+    fireEvent.scroll(window);
+    expect(header().getAttribute("data-scrolled")).toBe("true");
+    expect(header().className).toContain("backdrop-blur");
+  });
 });
 
 describe("MobileMenu", () => {
@@ -22,6 +32,16 @@ describe("MobileMenu", () => {
     const { container } = render(<MobileMenu open onClose={() => {}} />);
     const links = container.querySelectorAll("[data-nav-item]");
     expect(links).toHaveLength(5);
+    expect(container.querySelector("[data-menu-overlay]")).not.toBeNull();
+  });
+
+  it("stays mounted on link click so the exit animation can play after navigation", () => {
+    const { container } = render(<MobileMenu open onClose={() => {}} />);
+    // click a menu link — navigation happens first; the overlay must not
+    // be yanked out synchronously (that kills the exit animation)
+    fireEvent.click(
+      container.querySelector('[data-nav-item][href="/studio"]')!,
+    );
     expect(container.querySelector("[data-menu-overlay]")).not.toBeNull();
   });
 });

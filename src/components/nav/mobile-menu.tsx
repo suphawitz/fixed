@@ -39,7 +39,8 @@ export default function MobileMenu({
                 key={item.href}
                 href={item.href}
                 data-nav-item
-                onClick={onClose}
+                // no onClick close — the route-change effect below closes it
+                // so AnimatePresence gets to play the exit animation
                 className="text-[13vw] font-semibold leading-[1.05] tracking-tight tablet:text-6xl"
               >
                 <StaggerText text={item.label} split="char" stagger={0.02} trigger="appear" />

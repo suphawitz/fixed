@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { NAV_ITEMS } from "@/lib/data/content";
 import StaggerHoverText from "@/components/text/stagger-hover-text";
@@ -11,11 +11,27 @@ import { HOVER_TWEEN } from "@/lib/motion";
 
 export default function TopNav() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-5 tablet:px-8 desktop:px-10">
+      <motion.header
+        data-top-nav
+        data-scrolled={String(scrolled)}
+        className={`fixed inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-5 transition-colors duration-300 tablet:px-8 desktop:px-10 ${
+          scrolled
+            ? "border-b border-ink/5 bg-white/70 backdrop-blur-xl"
+            : "bg-transparent"
+        }`}
+      >
         <Link href="/" className="text-[17px] font-semibold tracking-tight">
           Fixed<sup className="text-[9px]">™</sup>
         </Link>
@@ -55,7 +71,7 @@ export default function TopNav() {
             transition={HOVER_TWEEN}
           />
         </motion.button>
-      </header>
+      </motion.header>
 
       <MobileMenu open={open} onClose={() => setOpen(false)} />
     </>
