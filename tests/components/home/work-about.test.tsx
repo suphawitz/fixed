@@ -26,6 +26,21 @@ describe("WorkSection", () => {
     // hover-text maps spaces to nbsp (source behavior)
     expect(container.textContent).toContain("View\u00A0all\u00A0work");
   });
+
+  it("heading column is sticky until the section ends", () => {
+    const { container } = render(<WorkSection />);
+    const col = container.querySelector("[data-work-heading-col]")!;
+    expect(col.className).toContain("sticky");
+    expect(col.className).toContain("tablet:top-24");
+    expect(col.className).toContain("self-start");
+  });
+
+  it("work images are reduced in size on desktop", () => {
+    const { container } = render(<WorkSection />);
+    const img = container.querySelector('[data-cursor="work"] img')!;
+    expect(img.className).toContain("tablet:max-w-[580px]");
+    expect(img.className).toContain("tablet:ml-auto");
+  });
 });
 
 describe("WhoWeAre", () => {

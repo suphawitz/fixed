@@ -29,7 +29,11 @@ export default function WorkSection() {
       </div>
 
       <div className="flex flex-col gap-16 tablet:flex-row">
-        <div className="flex min-w-0 flex-col justify-between">
+        {/* heading column sticks while the rows scroll past (source sticky copy) */}
+        <div
+          data-work-heading-col
+          className="flex min-w-0 flex-col justify-between tablet:sticky tablet:top-24 tablet:self-start"
+        >
           <div>
             <SectionLabel text="(Portfolio 26©)" className="mb-4 text-gray-3" />
             <h2
@@ -70,7 +74,7 @@ export default function WorkSection() {
                     alt={p.title}
                     width={1200}
                     height={800}
-                    className="aspect-[3/2] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                    className="aspect-[3/2] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] tablet:max-w-[580px] tablet:ml-auto"
                   />
                 </div>
                 <div className="mt-4 flex items-baseline justify-between">
