@@ -10,41 +10,64 @@ import Stats from "@/components/home/stats";
 import BlogSection from "@/components/home/blog-section";
 import ContactSection from "@/components/home/contact-section";
 import MaskedCurve from "@/components/shared/masked-curve";
-import CurveDivider from "@/components/shared/curve-divider";
 
+/**
+ * Source landing: a collapsing circle divider after every section.
+ * Tones extracted from the reference HTML (gray ×2, white ×6, black ×2);
+ * flip = the ellipse's bottom arc rises into the section above.
+ */
 export default function Landing() {
   return (
     <main>
       <Hero />
 
-      {/* white curve bites down into the gray work section (source circle wrapper) */}
-      <MaskedCurve tone="white" flip />
+      {/* hero → work: gray dome */}
+      <MaskedCurve tone="gray" />
 
       <WorkSection />
 
+      {/* work → who-we-are: gray valley */}
+      <MaskedCurve tone="gray" flip />
+
       <WhoWeAre />
 
-      {/* white curve bites into the dark vision section */}
-      <div className="relative">
-        <Vision />
-        <CurveDivider tone="white" className="!z-20" />
-      </div>
+      {/* who-we-are → vision: white dips into the dark section */}
+      <MaskedCurve tone="white" flip />
+
+      <Vision />
+
+      {/* vision → services: white dome rises */}
+      <MaskedCurve tone="white" />
 
       <Services />
 
+      {/* services → showreel: white dips into the dark reel */}
+      <MaskedCurve tone="white" flip />
+
       <Showreel />
+
+      {/* showreel → pricing: white dome */}
+      <MaskedCurve tone="white" />
 
       <Pricing />
 
-      <MaskedCurve tone="white" flip />
+      {/* pricing → testimonials: white dome */}
+      <MaskedCurve tone="white" />
 
       <Testimonials />
 
+      {/* testimonials → stats: black dome */}
+      <MaskedCurve tone="black" />
+
       <Stats />
 
-      <MaskedCurve tone="white" flip />
+      {/* stats → blog: black valley */}
+      <MaskedCurve tone="black" flip />
 
       <BlogSection />
+
+      {/* blog → contact: white valley */}
+      <MaskedCurve tone="white" flip />
 
       <ContactSection />
     </main>
