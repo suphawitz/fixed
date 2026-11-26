@@ -83,7 +83,7 @@ export default function Cursor() {
       const el = targetOf(e);
       if (!el) return;
       // moving between children of the same target must not reset
-      const related = e.relatedTarget as HTMLElement | null;
+      const related = (e as PointerEvent).relatedTarget as HTMLElement | null;
       if (related && typeof related.closest === "function" && related.closest("[data-cursor]") === el) {
         return;
       }
