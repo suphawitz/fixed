@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { PROJECTS, type Project } from "@/lib/data/projects";
 import WorkDetailContent from "@/components/work/work-detail-content";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return PROJECTS.map((p) => ({ slug: p.slug }));
 }

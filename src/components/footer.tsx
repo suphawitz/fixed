@@ -87,7 +87,10 @@ export default function Footer() {
                 </Link>
               ))}
             </nav>
-            <p className="text-[13px] text-white/50">© 2026 Fixed™ Studio</p>
+            <p className="text-[13px] text-white/50">
+              © 2026 Fixed™ Studio · Created by{" "}
+              <span className="text-white/80">Fixed™ Studio</span>
+            </p>
           </div>
         </div>
       </div>

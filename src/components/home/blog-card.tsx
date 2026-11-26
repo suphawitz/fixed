@@ -13,11 +13,6 @@ import { formatPostDate, type Post } from "@/lib/data/posts";
  */
 export default function BlogCard({ post }: { post: Post }) {
   const [hovered, setHovered] = useState(false);
-  const pos = (i: 0 | 1) => {
-    // icon a starts left, icon b right; they swap on hover
-    const left = (i === 0) === !hovered;
-    return left ? "left-1/2 -translate-x-full" : "left-1/2";
-  };
 
   return (
     <Link
