@@ -67,14 +67,38 @@ describe("Cursor", () => {
     });
     const root = container.querySelector("[data-cursor-root]");
     expect(root!.getAttribute("data-cursor-state")).toBe("circle");
+    // blend lives on the ROOT so difference works against the real page
+    // backdrop (black bg → white lines, white bg → black lines); a
+    // transformed inner layer would isolate the blend and break inversion
+    expect(root!.getAttribute("style")).toMatch(/mix-blend-mode:\s*difference/);
     const inner = container.querySelector("[data-cursor-inner]")!;
-    expect(inner.getAttribute("style")).toMatch(/mix-blend-mode/);
+    expect(inner.getAttribute("style")).not.toMatch(/mix-blend-mode/);
     const ring = container.querySelector("[data-cursor-ring]")!;
     expect(ring.className).toContain("rounded-full");
     const hline = container.querySelector("[data-cursor-line-h]")!;
     expect(hline.className).toContain("w-[6000px]");
     const vline = container.querySelector("[data-cursor-line-v]")!;
     expect(vline.className).toContain("h-[6000px]");
+  });
+
+  it("label and strip states drop the difference blend", () => {
+    const { container } = render(
+      <>
+        <Cursor />
+        <a data-cursor="email" href="mailto:x@y.z">
+          mail
+        </a>
+      </>,
+    );
+    act(() => {
+      window.dispatchEvent(new Event("pointermove"));
+      const target = document.querySelector("[data-cursor='email']")!;
+      const over = new Event("pointerover", { bubbles: true });
+      Object.defineProperty(over, "target", { value: target });
+      window.dispatchEvent(over);
+    });
+    const root = container.querySelector("[data-cursor-root]")!;
+    expect(root.getAttribute("style")).toMatch(/mix-blend-mode:\s*normal/);
   });
 
   it("switches to email label state on pointerover of [data-cursor=email]", () => {

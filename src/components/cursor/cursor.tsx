@@ -118,7 +118,14 @@ export default function Cursor() {
       data-cursor-root
       data-cursor-state={state}
       className="pointer-events-none fixed left-0 top-0 z-[100]"
-      style={{ x: springX, y: springY }}
+      style={{
+        x: springX,
+        y: springY,
+        // blend at the ROOT so the crosshair inverts against the real page
+        // (difference: white lines turn black on white bg, white on black);
+        // an inner transformed layer would isolate the blend
+        mixBlendMode: showStrip || label ? "normal" : "difference",
+      }}
       aria-hidden
     >
       <AnimatePresence>
@@ -133,7 +140,6 @@ export default function Cursor() {
             transition={CURSOR_SPRING}
             style={{
               transform: "translate(-50%, -50%)",
-              mixBlendMode: showStrip || label ? "normal" : "difference",
             }}
           >
             {showStrip ? (
