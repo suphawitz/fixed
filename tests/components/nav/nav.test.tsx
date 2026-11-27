@@ -1,5 +1,5 @@
 import { render, act, fireEvent } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import TopNav from "@/components/nav/top-nav";
 import MobileMenu from "@/components/nav/mobile-menu";
 import FloatingNav, {
@@ -7,13 +7,50 @@ import FloatingNav, {
 } from "@/components/nav/floating-nav";
 import { NAV_SPRING } from "@/lib/motion";
 
+// pathname is mocked per-test; default to home
+const mockPathname = { current: "/" };
+vi.mock("next/navigation", () => ({
+  usePathname: () => mockPathname.current,
+}));
+
 describe("TopNav", () => {
+  beforeEach(() => {
+    mockPathname.current = "/";
+  });
+
   it("renders brand, 5 items, hamburger", () => {
     const { container } = render(<TopNav />);
     expect(container.textContent).toContain("Fixed™");
     const links = container.querySelectorAll("[data-nav-item]");
     expect(links).toHaveLength(5);
     expect(container.querySelector("[data-hamburger]")).not.toBeNull();
+  });
+
+  it("inverts nav text on dark pages (contact photo bg)", () => {
+    mockPathname.current = "/contact";
+    const { container } = render(<TopNav />);
+    const header = container.querySelector("[data-top-nav]")!;
+    expect(header.getAttribute("data-nav-theme")).toBe("dark");
+    expect(header.className).toContain("text-white");
+    expect(header.className).not.toContain("backdrop-blur"); // not scrolled yet
+  });
+
+  it("keeps ink text on light pages", () => {
+    const { container } = render(<TopNav />);
+    const header = container.querySelector("[data-top-nav]")!;
+    expect(header.getAttribute("data-nav-theme")).toBe("light");
+    expect(header.className).toContain("text-ink");
+  });
+
+  it("highlights the active page with an underline", () => {
+    mockPathname.current = "/studio";
+    const { container } = render(<TopNav />);
+    const active = container.querySelector('[data-nav-item][href="/studio"]')!;
+    expect(active.getAttribute("data-active")).toBe("true");
+    expect(active.className).toContain("border-b-2");
+    const inactive = container.querySelector('[data-nav-item][href="/"]')!;
+    expect(inactive.getAttribute("data-active")).toBe("false");
+    expect(inactive.className).toContain("border-transparent");
   });
 
   it("gains bg blur once the page is scrolled down", () => {
@@ -24,6 +61,17 @@ describe("TopNav", () => {
     fireEvent.scroll(window);
     expect(header().getAttribute("data-scrolled")).toBe("true");
     expect(header().className).toContain("backdrop-blur");
+  });
+
+  it("scrolled blur restores contrast on dark pages too", () => {
+    mockPathname.current = "/contact";
+    const { container } = render(<TopNav />);
+    const header = container.querySelector("[data-top-nav]")!;
+    Object.defineProperty(window, "scrollY", { value: 60, configurable: true });
+    fireEvent.scroll(window);
+    expect(header.className).toContain("backdrop-blur");
+    expect(header.className).toContain("text-ink"); // dark text on white blur bg
+    expect(header.getAttribute("data-nav-theme")).toBe("dark"); // page theme recorded
   });
 });
 
