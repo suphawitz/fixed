@@ -60,45 +60,60 @@ describe("Cursor", () => {
     );
   });
 
-  it("default state is a ring circle with endpoint-free crosshair lines", () => {
+  it("default state is a solid dot with endpoint-free crosshair lines", () => {
     const { container } = render(<Cursor />);
     act(() => {
       window.dispatchEvent(new Event("pointermove"));
     });
-    const root = container.querySelector("[data-cursor-root]");
-    expect(root!.getAttribute("data-cursor-state")).toBe("circle");
-    // blend lives on the ROOT so difference works against the real page
-    // backdrop (black bg → white lines, white bg → black lines); a
-    // transformed inner layer would isolate the blend and break inversion
-    expect(root!.getAttribute("style")).toMatch(/mix-blend-mode:\s*difference/);
-    const inner = container.querySelector("[data-cursor-inner]")!;
-    expect(inner.getAttribute("style")).not.toMatch(/mix-blend-mode/);
-    const ring = container.querySelector("[data-cursor-ring]")!;
-    expect(ring.className).toContain("rounded-full");
+    const crosshair = container.querySelector("[data-cursor-crosshair]")!;
+    expect(crosshair.getAttribute("data-cursor-state")).toBe("circle");
+    // blend lives on the crosshair layer itself so it inverts against the
+    // real page backdrop (black bg → white lines, white bg → black lines)
+    expect(crosshair.getAttribute("style")).toMatch(
+      /mix-blend-mode:\s*difference/,
+    );
+    const dot = container.querySelector("[data-cursor-dot]")!;
+    expect(dot.className).toContain("rounded-full");
+    expect(dot.className).toContain("bg-white");
     const hline = container.querySelector("[data-cursor-line-h]")!;
     expect(hline.className).toContain("w-[6000px]");
     const vline = container.querySelector("[data-cursor-line-v]")!;
     expect(vline.className).toContain("h-[6000px]");
   });
 
-  it("label and strip states drop the difference blend", () => {
+  it("crosshair persists on strip/label states (content on a separate layer)", () => {
     const { container } = render(
       <>
         <Cursor />
-        <a data-cursor="email" href="mailto:x@y.z">
-          mail
-        </a>
+        <a data-cursor="work">work</a>
       </>,
     );
     act(() => {
       window.dispatchEvent(new Event("pointermove"));
-      const target = document.querySelector("[data-cursor='email']")!;
+      const target = document.querySelector("[data-cursor='work']")!;
       const over = new Event("pointerover", { bubbles: true });
       Object.defineProperty(over, "target", { value: target });
       window.dispatchEvent(over);
     });
-    const root = container.querySelector("[data-cursor-root]")!;
-    expect(root.getAttribute("style")).toMatch(/mix-blend-mode:\s*normal/);
+    // strip renders…
+    expect(container.querySelectorAll("[data-cursor-strip-img]")).toHaveLength(
+      9,
+    );
+    // …but the crosshair never disappears
+    const crosshair = container.querySelector("[data-cursor-crosshair]")!;
+    expect(crosshair).not.toBeNull();
+    expect(crosshair.getAttribute("style")).toMatch(
+      /mix-blend-mode:\s*difference/,
+    );
+    expect(
+      container.querySelector("[data-cursor-line-h]"),
+    ).not.toBeNull();
+    // content layer paints without blend so images keep true colors
+    // (blend is declared on the content root, the content's parent)
+    const content = container.querySelector("[data-cursor-content]")!;
+    expect(
+      content.parentElement!.getAttribute("style"),
+    ).toMatch(/mix-blend-mode:\s*normal/);
   });
 
   it("switches to email label state on pointerover of [data-cursor=email]", () => {

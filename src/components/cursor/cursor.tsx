@@ -114,79 +114,98 @@ export default function Cursor() {
   const label = LABELS[state];
 
   return (
-    <motion.div
-      data-cursor-root
-      data-cursor-state={state}
-      className="pointer-events-none fixed left-0 top-0 z-[100]"
-      style={{
-        x: springX,
-        y: springY,
-        // blend at the ROOT so the crosshair inverts against the real page
-        // (difference: white lines turn black on white bg, white on black);
-        // an inner transformed layer would isolate the blend
-        mixBlendMode: showStrip || label ? "normal" : "difference",
-      }}
-      aria-hidden
-    >
-      <AnimatePresence>
-        {visible && (
-          <motion.div
-            key="cursor-inner"
-            data-cursor-inner
-            data-cursor-state={state}
-            initial={{ opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.6 }}
-            transition={CURSOR_SPRING}
-            style={{
-              transform: "translate(-50%, -50%)",
-            }}
-          >
-            {showStrip ? (
-              <div className="relative flex h-[70px] w-[70px] items-center justify-center overflow-hidden">
-                <motion.div
-                  className="flex"
-                  animate={{ x: -index * 70 }}
-                  transition={SLIDESHOW_SPRING}
-                >
-                  {STRIP.map((src, i) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      key={i}
-                      data-cursor-strip-img
-                      src={src}
-                      alt=""
-                      width={70}
-                      height={70}
-                      className="h-[70px] w-[70px] shrink-0 object-cover"
-                    />
-                  ))}
-                </motion.div>
-              </div>
-            ) : label ? (
-              <div className="flex h-[30px] w-[100px] items-center justify-center rounded-full bg-ink text-[12px] font-medium text-white">
-                {label}
-              </div>
-            ) : (
-              // crosshair: endpoint-free full-viewport lines + center ring
-              <div className="relative h-5 w-5">
-                <span
-                  data-cursor-line-h
-                  className="absolute left-[-3000px] top-1/2 h-px w-[6000px] -translate-y-1/2 bg-white"
-                />
-                <span
-                  data-cursor-line-v
-                  className="absolute left-1/2 top-[-3000px] h-[6000px] w-px -translate-x-1/2 bg-white"
-                />
-                <span
-                  data-cursor-ring
-                  className="absolute inset-0 rounded-full border border-white/70"
-                />
-              </div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+    <>
+      {/* layer 1 — crosshair: always visible, always blending with the page
+          (difference: lines invert white↔black against the real backdrop);
+          it lives in its own transformed root so the blend is never isolated */}
+      <motion.div
+        data-cursor-crosshair
+        data-cursor-state={state}
+        className="pointer-events-none fixed left-0 top-0 z-[100]"
+        style={{
+          x: springX,
+          y: springY,
+          mixBlendMode: "difference",
+        }}
+        aria-hidden
+      >
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: visible ? 1 : 0 }}
+          transition={CURSOR_SPRING}
+          style={{ transform: "translate(-50%, -50%)" }}
+        >
+          <div className="relative h-5 w-5">
+            <span
+              data-cursor-line-h
+              className="absolute left-[-3000px] top-1/2 h-px w-[6000px] -translate-y-1/2 bg-white"
+            />
+            <span
+              data-cursor-line-v
+              className="absolute left-1/2 top-[-3000px] h-[6000px] w-px -translate-x-1/2 bg-white"
+            />
+            {/* solid dot — difference turns it black on light bg, white on dark */}
+            <span
+              data-cursor-dot
+              className="absolute inset-0 rounded-full bg-white"
+            />
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* layer 2 — state content (strip / label), true colors, no blend */}
+      <motion.div
+        data-cursor-root
+        data-cursor-state={state}
+        className="pointer-events-none fixed left-0 top-0 z-[101]"
+        style={{
+          x: springX,
+          y: springY,
+          mixBlendMode: "normal",
+        }}
+        aria-hidden
+      >
+        <AnimatePresence>
+          {(showStrip || label) && (
+            <motion.div
+              key="cursor-content"
+              data-cursor-content
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.6 }}
+              transition={CURSOR_SPRING}
+              style={{ transform: "translate(-50%, -50%)" }}
+            >
+              {showStrip ? (
+                <div className="relative flex h-[70px] w-[70px] items-center justify-center overflow-hidden">
+                  <motion.div
+                    className="flex"
+                    animate={{ x: -index * 70 }}
+                    transition={SLIDESHOW_SPRING}
+                  >
+                    {STRIP.map((src, i) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={i}
+                        data-cursor-strip-img
+                        src={src}
+                        alt=""
+                        width={70}
+                        height={70}
+                        className="h-[70px] w-[70px] shrink-0 object-cover"
+                      />
+                    ))}
+                  </motion.div>
+                </div>
+              ) : (
+                <div className="flex h-[30px] w-[100px] items-center justify-center rounded-full bg-ink text-[12px] font-medium text-white">
+                  {label}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </>
   );
 }
