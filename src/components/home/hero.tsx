@@ -83,7 +83,9 @@ export default function Hero() {
             ))}
           </motion.div>
 
-          {/* white card with services + lockup */}
+          {/* white card with services + lockup — scroll owns opacity/y/scale;
+              no appear animation on the same property (it would win and
+              kill the scroll choreography) */}
           <motion.div
             className="absolute inset-3 flex flex-col justify-between overflow-hidden bg-white px-6 py-10 tablet:inset-x-6 tablet:px-10 desktop:inset-x-8 desktop:px-14"
             style={{
@@ -93,9 +95,6 @@ export default function Hero() {
               borderRadius: cardRadius,
               originY: 0,
             }}
-            initial={{ opacity: 0.001 }}
-            animate={{ opacity: 1 }}
-            transition={{ ...APPEAR_SPRING_2, delay: HERO_APPEAR_DELAYS.secondary }}
           >
             <div className="flex flex-col gap-10 tablet:flex-row tablet:justify-between">
               <ul className="flex flex-col gap-1 text-[15px] font-medium">
@@ -134,31 +133,35 @@ export default function Hero() {
             </div>
           </motion.div>
 
-          {/* intro: dots + giant wordmark, hands over to the card */}
+          {/* intro: dots + giant wordmark, hands over to the card —
+              scroll fade on the outer layer, appear animation on inner
+              layers (never the same property) */}
           <motion.div
             className="absolute inset-0 flex flex-col justify-end px-6 pb-10 tablet:px-8 desktop:px-10"
             style={{ opacity: introOpacity, y: introY }}
           >
-            <motion.div
-              data-hero-dots
-              className="absolute inset-x-6 top-[36%] tablet:inset-x-8 desktop:inset-x-10"
-              initial={{ opacity: 0.001 }}
-              animate={{ opacity: 1 }}
-              transition={{ ...APPEAR_SPRING, delay: HERO_APPEAR_DELAYS.main }}
-            >
-              <DotRow count={4} className="w-full max-w-[1100px]" />
-            </motion.div>
-            <motion.h1
-              className="text-[75px] font-semibold leading-[0.85] tracking-[-3.5px] tablet:text-[110px] desktop:text-[176px] desktop:leading-[149.6px] desktop:tracking-[-8px]"
-              initial={{ opacity: 0.001, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                ...APPEAR_SPRING_2,
-                delay: HERO_APPEAR_DELAYS.secondary,
-              }}
-            >
-              Fixed<sup className="text-[0.3em]">™</sup>
-            </motion.h1>
+            <div className="flex flex-col justify-end h-full relative">
+              <motion.div
+                data-hero-dots
+                className="absolute inset-x-6 top-[36%] tablet:inset-x-8 desktop:inset-x-10"
+                initial={{ opacity: 0.001 }}
+                animate={{ opacity: 1 }}
+                transition={{ ...APPEAR_SPRING, delay: HERO_APPEAR_DELAYS.main }}
+              >
+                <DotRow count={4} className="w-full max-w-[1100px]" />
+              </motion.div>
+              <motion.h1
+                className="text-[75px] font-semibold leading-[0.85] tracking-[-3.5px] tablet:text-[110px] desktop:text-[176px] desktop:leading-[149.6px] desktop:tracking-[-8px]"
+                initial={{ opacity: 0.001, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  ...APPEAR_SPRING_2,
+                  delay: HERO_APPEAR_DELAYS.secondary,
+                }}
+              >
+                Fixed<sup className="text-[0.3em]">™</sup>
+              </motion.h1>
+            </div>
           </motion.div>
 
           <HeroScrollPill opacity={pillOpacity} />
