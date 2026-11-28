@@ -24,14 +24,19 @@ export default function StaggerHoverText({
   const controls = useAnimation();
 
   const replay = (direction: "reverse" | "forward") => {
-    controls.set("hidden");
+    // Keyframes instead of set("hidden")+start(visible): with set(), chars
+    // jump to opacity 0 immediately and — if frames never advance (embedded
+    // preview panes freeze rAF) — stay invisible forever. Keyframes only
+    // apply from the first animation frame, so frozen contexts keep the
+    // text visible while real browsers still play the roll-in.
     void controls.start((i: number) => ({
-      opacity: 1,
-      y: 0,
-      x: 0,
+      opacity: [0, 1],
+      y: [30, 0],
+      x: [0, 0],
       transition: {
         ...STAGGER_HOVER_SPRING,
         delay: (direction === "reverse" ? units.length - 1 - i : i) * 0.02,
+        times: [0, 1],
       },
     }));
   };

@@ -69,4 +69,18 @@ describe("StaggerHoverText", () => {
     fireEvent.mouseLeave(root);
     expect(root).toBeInTheDocument();
   });
+
+  it("never jumps to hidden synchronously on hover (rAF-freeze safe)", () => {
+    // the old set("hidden")+start(visible) left chars stuck at opacity 0
+    // whenever frames don't advance (e.g. embedded preview panes)
+    const { container } = render(<StaggerHoverText text="Home" />);
+    const root = container.querySelector("[data-stagger-hover-root]")!;
+    const first = root.querySelector("[data-hover-unit]")!;
+    expect(getComputedStyle(first).opacity).toBe("1");
+    fireEvent.mouseEnter(root);
+    // synchronously after mouseenter the text must still be visible
+    expect(getComputedStyle(first).opacity).toBe("1");
+    fireEvent.mouseLeave(root);
+    expect(getComputedStyle(first).opacity).toBe("1");
+  });
 });
