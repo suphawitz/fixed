@@ -21,12 +21,16 @@ describe("Hero", () => {
     expect(dots.className).toContain("top-[36%]");
   });
 
-  it("has hero wrapper + 300vh runway + shrinking card with services", () => {
+  it("has hero wrapper + sticky stage covering intro and 300vh runway", () => {
     const { container } = render(<Hero />);
     expect(container.querySelector("#hero")).not.toBeNull();
     const spacer = container.querySelector("#hero-spacer")!;
-    expect(spacer.className).toContain("h-[300vh]");
+    expect(spacer.className).toContain("h-[400vh]");
     expect(container.querySelector("#hero-scroll")).not.toBeNull();
+    // the whole choreography lives in a sticky dvh stage (no blank scroll zone)
+    const stage = container.querySelector("[data-hero-stage]")!;
+    expect(stage.className).toContain("sticky");
+    expect(stage.className).toContain("h-dvh");
     expect(container.textContent).toContain("Web Design");
     // StaggerHoverText maps spaces to nbsp (source behavior: s === ' ' ? '\xA0' : s)
     expect(container.textContent).toContain("Let\u2019s\u00A0talk");
