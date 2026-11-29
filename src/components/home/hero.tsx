@@ -1,7 +1,12 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 import {
   APPEAR_SPRING,
   APPEAR_SPRING_2,
@@ -171,11 +176,7 @@ export default function Hero() {
   );
 }
 
-function HeroScrollPill({
-  opacity,
-}: {
-  opacity: ReturnType<typeof useTransform>;
-}) {
+function HeroScrollPill({ opacity }: { opacity: MotionValue<number> }) {
   const lenis = useLenis();
   const scrollToWork = () => {
     const target = document.querySelector('[data-section="work"]');
