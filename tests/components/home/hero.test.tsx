@@ -21,21 +21,29 @@ describe("Hero", () => {
     expect(dots.className).toContain("top-[36%]");
   });
 
-  it("has hero wrapper + sticky stage covering intro and 300vh runway", () => {
+  it("intro scrolls away naturally, then the card pins through a 300vh runway (never both visible)", () => {
     const { container } = render(<Hero />);
     expect(container.querySelector("#hero")).not.toBeNull();
+    // intro: own full-height block in normal flow (scrolls out, no crossfade)
+    const intro = container.querySelector("[data-hero-intro]")!;
+    expect(intro.className).toContain("h-dvh");
+    expect(intro.className).not.toContain("sticky");
+    expect(intro.textContent).toContain("Fixed™");
+    expect(intro.querySelector("[data-scroll-down]")).not.toBeNull();
+    // runway: 300vh with a pinned stage for card + collage
     const spacer = container.querySelector("#hero-spacer")!;
-    expect(spacer.className).toContain("h-[400vh]");
+    expect(spacer.className).toContain("h-[300vh]");
     expect(container.querySelector("#hero-scroll")).not.toBeNull();
-    // the whole choreography lives in a sticky dvh stage (no blank scroll zone)
     const stage = container.querySelector("[data-hero-stage]")!;
     expect(stage.className).toContain("sticky");
     expect(stage.className).toContain("h-dvh");
-    expect(container.textContent).toContain("Web Design");
+    // card content lives in the pinned stage only
+    expect(stage.textContent).toContain("Web Design");
     // StaggerHoverText maps spaces to nbsp (source behavior: s === ' ' ? '\xA0' : s)
-    expect(container.textContent).toContain("Let\u2019s\u00A0talk");
-    expect(container.textContent).toContain("© 2026 Fixed™ Studio");
-    expect(container.textContent).toContain("Scroll Down");
+    expect(stage.textContent).toContain("Let\u2019s\u00A0talk");
+    expect(stage.textContent).toContain("© 2026 Fixed™ Studio");
+    // intro must NOT contain the card content and vice versa
+    expect(intro.textContent).not.toContain("Web Design");
   });
 
   it("Scroll Down pill is hero-scoped (absolute, not fixed)", () => {
